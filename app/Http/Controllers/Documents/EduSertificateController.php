@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Documents;
 use App\Actions\Documents\GenerateEducationSertificateDoc;
 use App\Actions\Documents\GenerateEducationSertificatePdf;
 use App\Data\Student\StudentData;
+use App\Enums\FileTypeEnum;
+use App\Facades\AjaxResponse;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Documents\EduSertificate\EduSertificateIndexFormRequest;
 use App\Services\DocumentService;
@@ -38,7 +40,7 @@ class EduSertificateController extends Controller
         $prepareFileData = $documentService->getPrepareFileData($fileData);
         $students = StudentData::collection($prepareFileData);
 
-        if($formData->docType === 'PDF'){
+        if($formData->docType === FileTypeEnum::PDF){
             $documentAction = new GenerateEducationSertificatePdf();
             $pdf = $documentAction($students, $formData->documentDate);
             return $pdf->stream();
@@ -60,6 +62,17 @@ class EduSertificateController extends Controller
         return response()->json(['error' => 'Неизвестный тип документа'], 400);
     }
 
+    public function generateSertificateListDataAjax(EduSertificateIndexFormRequest $request,DocumentService $documentService)
+    {
+        $formData = $request->getData();
+        $fileData = FileUtils::readExelFile($formData->file, false);
+        $prepareFileData = $documentService->getPrepareFileData($fileData);
+
+        $students = StudentData::collection($prepareFileData);
+
+        return AjaxResponse::success($students->toArray());
+    }
+
     /*
      * Загрузка файла-примера
      */
@@ -68,7 +81,7 @@ class EduSertificateController extends Controller
         try {
             return Storage::download('students.xlsx');
         } catch (NotFoundHttpException $e) {
-            abort(404);
+            return AjaxResponse::notFound();
         }
     }
 }

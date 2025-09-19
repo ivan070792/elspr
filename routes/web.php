@@ -34,6 +34,8 @@ Route::group(['middleware' => 'auth'], function () {
                 ->name('documents.edu_sertificate.download_example');
             Route::post('index-form-request', [EduSertificateController::class, 'indexFormRequest'])
                 ->name('documents.edu_sertificate.index_form_request');
+            Route::post('generate-data', [EduSertificateController::class, 'generateSertificateListDataAjax'])
+                ->name('documents.edu_sertificate.generate_data_ajax');
         });
     });
     Route::get('/home', [App\Http\Controllers\HomeController::class, 'index'])->name('home');

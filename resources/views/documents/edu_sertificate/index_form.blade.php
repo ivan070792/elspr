@@ -15,6 +15,7 @@
             :generate-link="`{{ route('documents.edu_sertificate.index_form_request') }}`"
             :download-example-link="`{{ route('documents.edu_sertificate.download_example') }}`"
             :default-current-date="`{{ Carbon\Carbon::now()->format('Y-m-d') }}`"
+            :generate-data-link="`{{ route('documents.edu_sertificate.generate_data_ajax') }}`"
         >
         </elspr-form-page>
     </div>

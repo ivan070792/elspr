@@ -2,7 +2,7 @@
 
 namespace App\Providers;
 
-use App\Services\Document;
+use App\Services\DocumentService;
 use Carbon\Carbon;
 use Illuminate\Support\ServiceProvider;
 
@@ -16,7 +16,10 @@ class AppServiceProvider extends ServiceProvider
     public function register(): void
     {
         //
-        $this->app->bind(Document::class);
+        $this->app->bind(DocumentService::class);
+        $this->app->singleton('ajax.response', function ($app) {
+            return new \App\Services\AjaxResponseService();
+        });
     }
 
     /**

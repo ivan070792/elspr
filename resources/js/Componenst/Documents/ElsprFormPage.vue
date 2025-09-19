@@ -10,7 +10,8 @@ import DataPicker from "../Base/DataPicker.vue";
 interface ElsprFormPageProps {
     generateLink: string,
     downloadExampleLink: string,
-    defaultCurrentDate: string
+    defaultCurrentDate: string,
+    generateDataLink: string,
 }
 
 const props = defineProps<ElsprFormPageProps>();
@@ -80,6 +81,39 @@ const submitForm = async (fileType: FileType) => {
     }
 }
 
+const generateData = async (fileType: FileType) => {
+    errors.value = [];
+    if (!formRef.value){
+        console.error('Форма не найдена');
+        return;
+    }
+    const formData = new FormData(formRef.value);
+    formData.append('doc_type', fileType.valueOf());
+    if (files.value.length === 0) {
+        errors.value.push('Выберите файл!');
+        return;
+    }
+    isSubmitFormProcessing.value = true;
+    try {
+        const response = await fetch(props.generateDataLink, {
+            method: 'POST',
+            body: formData
+        });
+        if (!response.ok) {
+            errors.value.push('Ошибка при отправке формы');
+        } else {
+            response.json().then((data) => {
+                console.log(data)
+            })
+        }
+    } catch (error) {
+        console.error('Ошибка:', error);
+        errors.value.push('Произошла ошибка при отправке формы');
+    } finally {
+        isSubmitFormProcessing.value = false;
+    }
+}
+
 
 </script>
 
@@ -107,7 +141,7 @@ const submitForm = async (fileType: FileType) => {
                             v-model:input="currentDate" />
                     </div>
                     <div class="col-md-12 col-lg-12 mb-3 d-md-flex">
-                        <button @click.prevent="submitForm(FileType.DOC)"
+                        <button @click.prevent="generateData(FileType.DOC)"
                                 type="button"
                                 class="btn btn-primary me-2"
                                 :disabled="isSubmitFormProcessing">
